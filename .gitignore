@@ -1,0 +1,44 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+ENV/
+
+# Local tooling
+.claude/
+
+# Environment / logs
+.env
+.env.*
+*.log
+nohup.out
+
+# Raw datasets and local archives
+data/eval_raw/
+data/*_skel.zip
+results.zip
+
+# Generated artifacts and experiment outputs
+artifacts/
+results/
+
+# Local demo media
+action_clip.gif
+scripts/*.mp4

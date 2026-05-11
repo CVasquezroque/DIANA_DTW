@@ -2,6 +2,7 @@ import argparse
 import json
 import math
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -79,6 +80,56 @@ def safe_float(value: Any) -> float:
     return out if math.isfinite(out) else float("nan")
 
 
+def format_duration(seconds: float) -> str:
+    if not np.isfinite(seconds) or seconds < 0:
+        return "unknown"
+    seconds_i = int(round(seconds))
+    hours, rem = divmod(seconds_i, 3600)
+    minutes, secs = divmod(rem, 60)
+    if hours:
+        return f"{hours:02d}:{minutes:02d}:{secs:02d}"
+    return f"{minutes:02d}:{secs:02d}"
+
+
+class ProgressLogger:
+    def __init__(self, out_dir: Path, enabled: bool = True) -> None:
+        self.out_dir = out_dir
+        self.enabled = enabled
+        self.started_at = time.perf_counter()
+        self.log_path = out_dir / "progress.log"
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
+        self.log_path.write_text("", encoding="utf-8")
+
+    def _line(self, message: str) -> str:
+        stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        elapsed = format_duration(time.perf_counter() - self.started_at)
+        return f"[{stamp}] [elapsed {elapsed}] {message}"
+
+    def log(self, message: str) -> None:
+        if not self.enabled:
+            return
+        line = self._line(message)
+        print(line, flush=True)
+        with self.log_path.open("a", encoding="utf-8") as f:
+            f.write(line + "\n")
+
+    def stage(self, message: str) -> None:
+        self.log(f"=== {message} ===")
+
+    def progress(self, label: str, done: int, total: int, stage_start: float) -> None:
+        elapsed = time.perf_counter() - stage_start
+        pct = (100.0 * done / total) if total else 100.0
+        if done > 0 and total > done:
+            eta = elapsed * (total - done) / done
+            eta_text = format_duration(eta)
+        else:
+            eta_text = "00:00" if done >= total else "unknown"
+        self.log(
+            f"{label}: {done}/{total} ({pct:.1f}%) | "
+            f"stage elapsed {format_duration(elapsed)} | ETA {eta_text}"
+        )
+
+
 def label_name(row: Dict[str, Any]) -> str:
     raw = row.get("label", "")
     if raw not in ("", None):
@@ -105,6 +156,49 @@ def prepare_rows(
 ) -> List[Dict[str, Any]]:
     rows = load_samples(data_root, age, act, split)
     return [r for r in rows if int(r.get("label_index", -1)) >= 0]
+
+
+def prepare_group_features_logged(
+    samples: List[Dict[str, Any]],
+    mapping: Dict[str, int],
+    use_3d: bool,
+    lift3d_mode: str,
+    lift3d_model: str,
+    lift3d_cache_dir: str,
+    logger: Optional[ProgressLogger],
+    progress_label: str,
+    progress_every: int,
+) -> Tuple[Dict[str, np.ndarray], Dict[str, np.ndarray], Dict[str, Dict[str, str]]]:
+    if logger is None or progress_every <= 0:
+        return prepare_group_features(samples, mapping, use_3d, lift3d_mode, lift3d_model, lift3d_cache_dir)
+
+    feats: Dict[str, np.ndarray] = {}
+    kps: Dict[str, np.ndarray] = {}
+    lift_meta: Dict[str, Dict[str, str]] = {}
+    total = len(samples)
+    stage_start = time.perf_counter()
+    logger.log(f"{progress_label}: feature extraction for {total} samples")
+    if total == 0:
+        logger.progress(progress_label, 0, 0, stage_start)
+        return feats, kps, lift_meta
+
+    chunk_size = max(1, int(progress_every))
+    for start in range(0, total, chunk_size):
+        chunk = samples[start : start + chunk_size]
+        chunk_feats, chunk_kps, chunk_meta = prepare_group_features(
+            chunk,
+            mapping,
+            use_3d,
+            lift3d_mode,
+            lift3d_model,
+            lift3d_cache_dir,
+        )
+        feats.update(chunk_feats)
+        kps.update(chunk_kps)
+        lift_meta.update(chunk_meta)
+        done = min(start + len(chunk), total)
+        logger.progress(progress_label, done, total, stage_start)
+    return feats, kps, lift_meta
 
 
 def quality_subset(rows: List[Dict[str, Any]], max_items: int) -> List[Dict[str, Any]]:
@@ -293,13 +387,37 @@ def evaluate_split(
     min_len: int,
     alpha: float,
     score_max_time_len: int,
+    logger: Optional[ProgressLogger] = None,
+    progress_label: str = "",
+    progress_every: int = 50,
 ) -> pd.DataFrame:
     out: List[Dict[str, Any]] = []
     selected_templates = list(template_configs) if template_configs is not None else list(template_bank.keys())
+    total_units = 0
+    for template_name in selected_templates:
+        if template_name not in template_bank:
+            continue
+        for row in rows:
+            sid = str(row["id"])
+            if sid not in feats or sid not in kps:
+                continue
+            for method in methods:
+                total_units += 2 if method == "qaqa" and include_anomaly_ablation else 1
+
+    done_units = 0
+    stage_start = time.perf_counter()
+    if logger is not None:
+        logger.log(
+            f"{progress_label}: scoring {len(rows)} samples, "
+            f"{len(selected_templates)} template setting(s), {total_units} model/sample evaluations"
+        )
+
     for template_name in selected_templates:
         if template_name not in template_bank:
             continue
         bank = template_bank[template_name]
+        if logger is not None:
+            logger.log(f"{progress_label}: template `{template_name}`")
         templates_feat = [resample_feature_sequence(t, score_max_time_len) for t in bank["templates_feat"]]
         templates_kp = [resample_kp_sequence(t, score_max_time_len) for t in bank["templates_kp"]]
         for row in rows:
@@ -323,6 +441,13 @@ def evaluate_split(
                         alpha=alpha,
                         anomaly_on=anomaly_on,
                     )
+                    done_units += 1
+                    if logger is not None and (
+                        done_units == 1
+                        or done_units == total_units
+                        or (progress_every > 0 and done_units % progress_every == 0)
+                    ):
+                        logger.progress(progress_label or f"{split} {age}/{act}", done_units, total_units, stage_start)
                     if not scored:
                         continue
                     out.append(
@@ -842,11 +967,23 @@ def main() -> None:
     parser.add_argument("--score_max_time_len", type=int, default=96)
     parser.add_argument("--include_anomaly_ablation", type=str, default="true")
     parser.add_argument("--min_age_group_n", type=int, default=30)
+    parser.add_argument("--progress_every", type=int, default=50)
+    parser.add_argument("--quiet_progress", type=str, default="false")
     args = parser.parse_args()
 
     args.include_anomaly_ablation = str2bool(args.include_anomaly_ablation)
+    args.quiet_progress = str2bool(args.quiet_progress)
     out_dir = Path(args.out_dir) if args.out_dir else timestamped_out_dir(args.out_base)
     out_dir.mkdir(parents=True, exist_ok=True)
+    logger = ProgressLogger(out_dir, enabled=not args.quiet_progress)
+    logger.stage("1/5 Setup")
+    logger.log(f"Output directory: {out_dir}")
+    logger.log(
+        "Run config: "
+        f"age={args.age}, acts={args.acts}, topk={args.topk}, "
+        f"max_quality_subset={args.max_quality_subset}, dba_iter={args.dba_iter}, "
+        f"score_max_time_len={args.score_max_time_len}, anomaly_ablation={args.include_anomaly_ablation}"
+    )
 
     ages = parse_ages(args.age)
     acts = parse_acts(args.acts)
@@ -854,20 +991,53 @@ def main() -> None:
     schema = detect_dataset_schema(data_root, ages, acts)
     mapping = build_joint_mapping(schema)
     write_json(out_dir / "schema.json", schema)
+    logger.log(f"Schema detected: {schema.get('source_type')} | shape={schema.get('keypoints_shape')}")
 
     labels = [0, 1, 2]
     lowest_label = int(labels[0])
     methods = ["dtw", "acdtw", "qaqa"]
 
+    total_groups = len(ages) * len(acts)
     valid_frames: List[pd.DataFrame] = []
+    logger.stage(f"2/5 Validation predictions ({total_groups} age/action groups)")
+    valid_stage_start = time.perf_counter()
+    valid_group_idx = 0
     for age in ages:
         for act in acts:
+            valid_group_idx += 1
+            group_label = f"validation {age}/{act}"
+            group_start = time.perf_counter()
+            logger.log(f"{group_label}: start ({valid_group_idx}/{total_groups})")
             train_rows = prepare_rows(args.data_root, age, act, "train")
             valid_rows = prepare_rows(args.data_root, age, act, "valid")
             if not train_rows or not valid_rows:
+                logger.log(f"{group_label}: skipped because train or valid rows are missing")
+                logger.progress("Validation groups", valid_group_idx, total_groups, valid_stage_start)
                 continue
-            train_feats, train_kps, _ = prepare_group_features(train_rows, mapping, False, "off", "videopose3d", "artifacts/kp3d")
-            valid_feats, valid_kps, _ = prepare_group_features(valid_rows, mapping, False, "off", "videopose3d", "artifacts/kp3d")
+            logger.log(f"{group_label}: loaded rows train={len(train_rows)}, valid={len(valid_rows)}")
+            train_feats, train_kps, _ = prepare_group_features_logged(
+                train_rows,
+                mapping,
+                False,
+                "off",
+                "videopose3d",
+                "artifacts/kp3d",
+                logger,
+                f"{group_label}: train features",
+                args.progress_every,
+            )
+            valid_feats, valid_kps, _ = prepare_group_features_logged(
+                valid_rows,
+                mapping,
+                False,
+                "off",
+                "videopose3d",
+                "artifacts/kp3d",
+                logger,
+                f"{group_label}: valid features",
+                args.progress_every,
+            )
+            logger.log(f"{group_label}: building template bank")
             template_bank = build_template_bank(
                 train_rows=train_rows,
                 train_feats=train_feats,
@@ -878,6 +1048,7 @@ def main() -> None:
                 dba_iter=args.dba_iter,
                 topk=args.topk,
             )
+            logger.log(f"{group_label}: templates={list(template_bank.keys())}")
             valid_frames.append(
                 evaluate_split(
                     rows=valid_rows,
@@ -895,13 +1066,20 @@ def main() -> None:
                     min_len=args.min_len,
                     alpha=args.alpha,
                     score_max_time_len=args.score_max_time_len,
+                    logger=logger,
+                    progress_label=group_label,
+                    progress_every=args.progress_every,
                 )
             )
+            logger.log(f"{group_label}: done in {format_duration(time.perf_counter() - group_start)}")
+            logger.progress("Validation groups", valid_group_idx, total_groups, valid_stage_start)
 
+    logger.stage("3/5 Validation metrics and model selection")
     valid_raw = pd.concat(valid_frames, ignore_index=True) if valid_frames else pd.DataFrame()
     if valid_raw.empty:
         raise RuntimeError("No validation predictions were generated")
     valid_raw.to_csv(out_dir / "validation_predictions_raw.csv", index=False)
+    logger.log(f"Validation predictions written: {len(valid_raw)} rows")
 
     validation_metrics, rules = prepare_config_rules(valid_raw, labels=labels)
     validation_metrics.to_csv(out_dir / "validation_model_comparison.csv", index=False)
@@ -909,17 +1087,49 @@ def main() -> None:
     write_json(out_dir / "selection_rule.json", selected)
     selected_key = (selected["method"], selected["template_strategy"], selected["anomaly_aware_on_off"])
     selected_rules = rules[selected_key]
+    logger.log(f"Selected on validation: {selected}")
 
     test_frames: List[pd.DataFrame] = []
     selected_template = selected["template_strategy"]
+    logger.stage(f"4/5 Final held-out test predictions ({total_groups} age/action groups)")
+    test_stage_start = time.perf_counter()
+    test_group_idx = 0
     for age in ages:
         for act in acts:
+            test_group_idx += 1
+            group_label = f"test {age}/{act}"
+            group_start = time.perf_counter()
+            logger.log(f"{group_label}: start ({test_group_idx}/{total_groups})")
             train_rows = prepare_rows(args.data_root, age, act, "train")
             test_rows = prepare_rows(args.data_root, age, act, "test")
             if not train_rows or not test_rows:
+                logger.log(f"{group_label}: skipped because train or test rows are missing")
+                logger.progress("Test groups", test_group_idx, total_groups, test_stage_start)
                 continue
-            train_feats, train_kps, _ = prepare_group_features(train_rows, mapping, False, "off", "videopose3d", "artifacts/kp3d")
-            test_feats, test_kps, _ = prepare_group_features(test_rows, mapping, False, "off", "videopose3d", "artifacts/kp3d")
+            logger.log(f"{group_label}: loaded rows train={len(train_rows)}, test={len(test_rows)}")
+            train_feats, train_kps, _ = prepare_group_features_logged(
+                train_rows,
+                mapping,
+                False,
+                "off",
+                "videopose3d",
+                "artifacts/kp3d",
+                logger,
+                f"{group_label}: train features",
+                args.progress_every,
+            )
+            test_feats, test_kps, _ = prepare_group_features_logged(
+                test_rows,
+                mapping,
+                False,
+                "off",
+                "videopose3d",
+                "artifacts/kp3d",
+                logger,
+                f"{group_label}: test features",
+                args.progress_every,
+            )
+            logger.log(f"{group_label}: building template bank")
             template_bank = build_template_bank(
                 train_rows=train_rows,
                 train_feats=train_feats,
@@ -930,6 +1140,7 @@ def main() -> None:
                 dba_iter=args.dba_iter,
                 topk=args.topk,
             )
+            logger.log(f"{group_label}: selected template={selected_template}, method={selected['method']}, anomaly={selected['anomaly_aware_on_off']}")
             test_frames.append(
                 evaluate_split(
                     rows=test_rows,
@@ -947,9 +1158,15 @@ def main() -> None:
                     min_len=args.min_len,
                     alpha=args.alpha,
                     score_max_time_len=args.score_max_time_len,
+                    logger=logger,
+                    progress_label=group_label,
+                    progress_every=args.progress_every,
                 )
             )
+            logger.log(f"{group_label}: done in {format_duration(time.perf_counter() - group_start)}")
+            logger.progress("Test groups", test_group_idx, total_groups, test_stage_start)
 
+    logger.stage("5/5 Final metrics, plots, and markdown summary")
     test_raw = pd.concat(test_frames, ignore_index=True) if test_frames else pd.DataFrame()
     if test_raw.empty:
         raise RuntimeError("No test predictions were generated")
@@ -993,6 +1210,7 @@ def main() -> None:
     ]
     test_df[required_cols].to_csv(out_dir / "per_sample_predictions.csv", index=False)
     test_df.to_csv(out_dir / "per_sample_predictions_with_technical_appendix.csv", index=False)
+    logger.log(f"Test predictions written: {len(test_df)} rows")
 
     test_global_df = metric_rows_by_scope(test_df, lowest_label=lowest_label, by=[])
     test_by_action = metric_rows_by_scope(test_df, lowest_label=lowest_label, by=["action"])
@@ -1011,10 +1229,13 @@ def main() -> None:
     save_calibration_plot(test_df, out_png=out_dir / "calibration_plot.png")
     save_bland_altman(test_df, out_png=out_dir / "bland_altman.png")
     save_per_action_plot(test_by_action, out_png=out_dir / "per_action_metric_summary.png")
+    logger.log("Plots written")
 
     test_global = test_global_df.iloc[0].to_dict()
     write_summary(out_dir, selected, test_global, validation_metrics, test_df, args)
     write_json(out_dir / "run_config.json", vars(args))
+    logger.log("Clinical summary and run_config written")
+    logger.stage("Done")
 
     print(f"Clinical evaluation report written to: {out_dir}")
     print(f"Selected: {selected}")

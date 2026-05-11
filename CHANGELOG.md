@@ -7,6 +7,7 @@ Nota importante:
 - Todo lo anterior a esa fecha es una reconstruccion aproximada hecha a partir de `PROJECT_STATUS.md`, documentacion existente, artefactos presentes y fechas de modificacion de archivos.
 - La fecha declarada dentro de `PROJECT_STATUS.md` es `2026-02-27`, aunque el archivo actual fue modificado el `2026-03-02`.
 - Cuando una entrada dice `Confirmado`, el dato aparece explicitamente en documentos o artefactos. Cuando dice `Aproximado`, se infiere sobre todo por timestamps y contenido observado.
+- Para una narrativa mucho mas detallada del proyecto, ver `Documentation/HISTORIA_TECNICA_DEL_PROYECTO.md`.
 
 ## 2026-04-08
 

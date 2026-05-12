@@ -668,9 +668,9 @@ def add_score_variants(df: pd.DataFrame, alpha: float = 1.0) -> pd.DataFrame:
     out["score_current"] = out["raw_score"].astype(float)
     out["score_neg_avg_med"] = -out["avg_med"].astype(float)
     out["score_neg_alignment_distance"] = -out["alignment_distance"].astype(float)
-    out["score_exp_neg_avg_med"] = np.exp(-np.clip(out["avg_med"].astype(float), 0, 700))
-    out["score_exp_neg_alpha_avg_med"] = np.exp(-alpha * np.clip(out["avg_med"].astype(float), 0, 700))
-    out["score_t1_off_semantics"] = 0.0
+    out["score_base_no_qt_exp_neg_avg_med"] = np.exp(-np.clip(out["avg_med"].astype(float), 0, 700))
+    out["score_base_no_qt_exp_neg_alpha_avg_med"] = np.exp(-alpha * np.clip(out["avg_med"].astype(float), 0, 700))
+    out["score_paper_t1_cheating_case"] = 0.0
     return out
 
 
@@ -883,6 +883,46 @@ def summarize_ablation_raw(
     return pd.DataFrame(valid_rows), pd.DataFrame(test_rows)
 
 
+def add_qaqa_no_qt_and_paper_t1_controls(df: pd.DataFrame, alpha: float) -> pd.DataFrame:
+    if df.empty or "anomaly_aware_on_off" not in df or "avg_med" not in df:
+        return df
+
+    out = df.copy()
+    qaqa_off = out["method"].eq("qaqa") & out["anomaly_aware_on_off"].eq("off")
+    off_rows = out[qaqa_off].copy()
+    out.loc[qaqa_off, "anomaly_aware_on_off"] = "current_pipeline_t0p2"
+    if off_rows.empty:
+        return out
+
+    avg_med = np.clip(off_rows["avg_med"].astype(float), 0, 700)
+
+    base = off_rows.copy()
+    base["anomaly_aware_on_off"] = "base_no_qt"
+    base["raw_score"] = np.exp(-alpha * avg_med)
+    if "raw_score_qaqa" in base:
+        base["raw_score_qaqa"] = base["raw_score"]
+    base["anomaly_t"] = np.nan
+    base["anomaly_ratio"] = np.nan
+    base["outliers_template"] = 0
+    base["outliers_sample"] = 0
+    base["eps_template"] = np.nan
+    base["eps_sample"] = np.nan
+
+    paper_t1 = off_rows.copy()
+    paper_t1["anomaly_aware_on_off"] = "paper_t1_cheating_case"
+    paper_t1["raw_score"] = 0.0
+    if "raw_score_qaqa" in paper_t1:
+        paper_t1["raw_score_qaqa"] = 0.0
+    paper_t1["anomaly_t"] = 1.0
+    paper_t1["anomaly_ratio"] = 0.0
+    paper_t1["outliers_template"] = 0
+    paper_t1["outliers_sample"] = 0
+    paper_t1["eps_template"] = np.nan
+    paper_t1["eps_sample"] = np.nan
+
+    return pd.concat([out, base, paper_t1], ignore_index=True)
+
+
 def run_feature_transform_ablation(
     data_root: str,
     clinical_dir: Path,
@@ -1040,9 +1080,11 @@ def run_feature_transform_ablation(
                     progress_every=progress_every,
                 )
                 if not v_valid.empty:
+                    v_valid = add_qaqa_no_qt_and_paper_t1_controls(v_valid, alpha=float(clinical_cfg["alpha"]))
                     v_valid.insert(0, "feature_variant", variant)
                     valid_parts.append(v_valid)
                 if not v_test.empty:
+                    v_test = add_qaqa_no_qt_and_paper_t1_controls(v_test, alpha=float(clinical_cfg["alpha"]))
                     v_test.insert(0, "feature_variant", variant)
                     test_parts.append(v_test)
 
@@ -1088,12 +1130,12 @@ def run_scoring_ablation_from_clinical(
     vsel = add_score_variants(vsel, alpha=alpha)
     test = add_score_variants(test.copy(), alpha=alpha)
     variants = [
-        ("current", "score_current"),
-        ("neg_avg_med", "score_neg_avg_med"),
+        ("current_selected_pipeline", "score_current"),
+        ("neg_avg_med_distance", "score_neg_avg_med"),
         ("neg_alignment_distance", "score_neg_alignment_distance"),
-        ("exp_neg_avg_med_proxy_no_qt", "score_exp_neg_avg_med"),
-        ("exp_neg_alpha_avg_med", "score_exp_neg_alpha_avg_med"),
-        ("t1_off_semantics_constant_zero", "score_t1_off_semantics"),
+        ("base_no_qt_exp_neg_avg_med", "score_base_no_qt_exp_neg_avg_med"),
+        ("base_no_qt_exp_neg_alpha_avg_med", "score_base_no_qt_exp_neg_alpha_avg_med"),
+        ("paper_t1_cheating_case", "score_paper_t1_cheating_case"),
     ]
     valid_rows = []
     test_rows = []
@@ -1163,15 +1205,16 @@ def run_anomaly_diagnostics(
         diag_rows.append(
             {
                 "template_strategy": tpl,
-                "spearman_off": off["spearman_raw"],
+                "spearman_current_pipeline_t0p2": off["spearman_raw"],
                 "spearman_on": on["spearman_raw"],
-                "delta_spearman_on_minus_off": on["spearman_raw"] - off["spearman_raw"],
-                "balanced_accuracy_off": off["balanced_accuracy"],
+                "delta_spearman_on_minus_current_pipeline_t0p2": on["spearman_raw"] - off["spearman_raw"],
+                "balanced_accuracy_current_pipeline_t0p2": off["balanced_accuracy"],
                 "balanced_accuracy_on": on["balanced_accuracy"],
-                "delta_balanced_accuracy": on["balanced_accuracy"] - off["balanced_accuracy"],
-                "auroc_off": off["auroc"],
+                "delta_balanced_accuracy_on_minus_current_pipeline_t0p2": on["balanced_accuracy"] - off["balanced_accuracy"],
+                "auroc_current_pipeline_t0p2": off["auroc"],
                 "auroc_on": on["auroc"],
-                "delta_auroc": on["auroc"] - off["auroc"],
+                "delta_auroc_on_minus_current_pipeline_t0p2": on["auroc"] - off["auroc"],
+                "note": "Clinical run `off` inherits the current pipeline t=0.2 fallback; it is not a true no-anomaly baseline.",
             }
         )
     diag = pd.DataFrame(diag_rows)
@@ -1209,6 +1252,13 @@ def write_diagnostic_summary(
         f"- Clinical run inspected: `{clinical_dir}`.",
         "- This diagnostic does not replace the main DTW-DIANA pipeline and does not modify core QAQA/DTW/anomaly code.",
         "",
+        "## Methodological Note: QAQA `t` Semantics",
+        "",
+        "- In the QAQA paper, `t=1` is a special cheating/no-scoring case, not a no-anomaly setting.",
+        "- The paper scoring rule sends the frame score to 0 when `t=1`; this runner keeps that only as `paper_t1_cheating_case`.",
+        "- A true no-anomaly diagnostic baseline is reported as `base_no_qt`, which bypasses the q/t gate and uses the base similarity before anomaly-aware penalization.",
+        "- The original clinical pipeline's `off` behavior is labeled here as `current_pipeline_t0p2` because it inherits the existing fixed `t=0.2` fallback.",
+        "",
         "## 1. Is the 2D pose clean enough?",
         "",
         f"- Overall sample-level pose QC flag rate: `{global_pose_flag:.3f}`.",
@@ -1233,7 +1283,7 @@ def write_diagnostic_summary(
         "## 5. Does raw distance separate better than final score?",
         "",
         "- See `scoring_ablation_validation.csv` and `scoring_ablation_test.csv`.",
-        "- `neg_avg_med` and `exp_neg_avg_med_proxy_no_qt` are diagnostic proxies for distance-based scoring without the current q/t frame gate.",
+        "- `neg_avg_med_distance`, `base_no_qt_exp_neg_avg_med`, and `base_no_qt_exp_neg_alpha_avg_med` are diagnostic proxies for distance-based scoring without the current q/t frame gate.",
         "",
         "## 6. Is the current score compressing useful signal?",
         "",

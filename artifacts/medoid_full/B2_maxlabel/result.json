@@ -1,0 +1,22 @@
+{
+  "n_samples": 258,
+  "topk": 3,
+  "medoid_indices_topk": [
+    221,
+    96,
+    129
+  ],
+  "medoid_ids_topk": [
+    "B237_GMS_2_4_3",
+    "B032_GMS_2_3_1",
+    "B050_GMS_2_1_1"
+  ],
+  "avg_distance_topk": [
+    3.6870964825030454,
+    3.788960664445035,
+    3.7899686871899263
+  ],
+  "mean_row_time_sec": 9.08732558367413,
+  "estimated_total_row_time_sec": 2344.5300005879253,
+  "created_at_epoch": 1775487662.377626
+}

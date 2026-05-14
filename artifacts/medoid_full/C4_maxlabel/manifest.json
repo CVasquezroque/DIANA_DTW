@@ -1,0 +1,19 @@
+{
+  "data_root": "data",
+  "age": "C",
+  "act": 4,
+  "subset_mode": "max_label",
+  "selected_count": 330,
+  "train_count": 1358,
+  "label_hist": {
+    "0": 623,
+    "2": 330,
+    "1": 405
+  },
+  "max_label": 2,
+  "medoid_max_time_len": 96,
+  "n_samples": 330,
+  "seq_len": 96,
+  "feat_dim": 27,
+  "created_at_epoch": 1773754416.6052754
+}

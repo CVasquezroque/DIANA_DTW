@@ -36,7 +36,9 @@ data/*_skel.zip
 results.zip
 
 # Generated artifacts and experiment outputs
-artifacts/
+artifacts/*
+!artifacts/medoid_full/
+!artifacts/medoid_full/**
 results/
 
 # Local demo media

@@ -1,0 +1,109 @@
+nohup: ignoring input
+[2026-05-14 23:34:15] elapsed=00:00:00 external QC-tiered medoid clinical evaluation started
+[2026-05-14 23:34:15] elapsed=00:00:00 loaded external template configs=72
+[2026-05-14 23:34:15] elapsed=00:00:00 validation scoring started
+[2026-05-14 23:34:15] elapsed=00:00:00 valid A/1: loaded rows=183
+[2026-05-14 23:34:26] elapsed=00:00:11 valid A/1: scoring tasks=3294 n_jobs=16
+[2026-05-14 23:34:45] elapsed=00:00:30 valid A/1: done elapsed=00:00:30
+[2026-05-14 23:34:45] elapsed=00:00:30 valid groups: 1/12 elapsed=00:00:30 eta=00:05:35
+[2026-05-14 23:34:45] elapsed=00:00:30 valid A/1: scoring elapsed=00:00:19
+[2026-05-14 23:34:46] elapsed=00:00:31 valid A/2: loaded rows=159
+[2026-05-14 23:34:54] elapsed=00:00:39 valid A/2: scoring tasks=2862 n_jobs=16
+[2026-05-14 23:35:11] elapsed=00:00:56 valid A/2: done elapsed=00:00:26
+[2026-05-14 23:35:11] elapsed=00:00:56 valid A/2: scoring elapsed=00:00:17
+[2026-05-14 23:35:11] elapsed=00:00:56 valid A/3: loaded rows=215
+[2026-05-14 23:35:18] elapsed=00:01:04 valid A/3: scoring tasks=3870 n_jobs=16
+[2026-05-14 23:35:40] elapsed=00:01:25 valid A/3: done elapsed=00:00:29
+[2026-05-14 23:35:40] elapsed=00:01:25 valid A/3: scoring elapsed=00:00:22
+[2026-05-14 23:35:40] elapsed=00:01:25 valid A/4: loaded rows=189
+[2026-05-14 23:35:47] elapsed=00:01:32 valid A/4: scoring tasks=3402 n_jobs=16
+[2026-05-14 23:36:06] elapsed=00:01:51 valid A/4: done elapsed=00:00:26
+[2026-05-14 23:36:06] elapsed=00:01:51 valid A/4: scoring elapsed=00:00:19
+[2026-05-14 23:36:06] elapsed=00:01:52 valid B/1: loaded rows=108
+[2026-05-14 23:36:13] elapsed=00:01:58 valid B/1: scoring tasks=1944 n_jobs=16
+[2026-05-14 23:36:26] elapsed=00:02:11 valid B/1: done elapsed=00:00:20
+[2026-05-14 23:36:26] elapsed=00:02:11 valid B/1: scoring elapsed=00:00:13
+[2026-05-14 23:36:26] elapsed=00:02:11 valid B/2: loaded rows=84
+[2026-05-14 23:36:30] elapsed=00:02:15 valid B/2: scoring tasks=1512 n_jobs=16
+[2026-05-14 23:36:40] elapsed=00:02:25 valid B/2: done elapsed=00:00:14
+[2026-05-14 23:36:40] elapsed=00:02:25 valid B/2: scoring elapsed=00:00:10
+[2026-05-14 23:36:40] elapsed=00:02:25 valid B/3: loaded rows=120
+[2026-05-14 23:36:46] elapsed=00:02:31 valid B/3: scoring tasks=2160 n_jobs=16
+[2026-05-14 23:37:00] elapsed=00:02:45 valid B/3: done elapsed=00:00:20
+[2026-05-14 23:37:00] elapsed=00:02:45 valid B/3: scoring elapsed=00:00:14
+[2026-05-14 23:37:00] elapsed=00:02:45 valid B/4: loaded rows=138
+[2026-05-14 23:37:07] elapsed=00:02:53 valid B/4: scoring tasks=2484 n_jobs=16
+[2026-05-14 23:37:23] elapsed=00:03:08 valid B/4: done elapsed=00:00:24
+[2026-05-14 23:37:23] elapsed=00:03:09 valid B/4: scoring elapsed=00:00:16
+[2026-05-14 23:37:23] elapsed=00:03:09 valid C/1: loaded rows=180
+[2026-05-14 23:37:29] elapsed=00:03:14 valid C/1: scoring tasks=3240 n_jobs=16
+[2026-05-14 23:37:45] elapsed=00:03:30 valid C/1: done elapsed=00:00:22
+[2026-05-14 23:37:45] elapsed=00:03:30 valid C/1: scoring elapsed=00:00:16
+[2026-05-14 23:37:45] elapsed=00:03:30 valid C/2: loaded rows=177
+[2026-05-14 23:37:50] elapsed=00:03:35 valid C/2: scoring tasks=3186 n_jobs=16
+[2026-05-14 23:38:06] elapsed=00:03:51 valid C/2: done elapsed=00:00:21
+[2026-05-14 23:38:06] elapsed=00:03:51 valid C/2: scoring elapsed=00:00:16
+[2026-05-14 23:38:06] elapsed=00:03:51 valid C/3: loaded rows=201
+[2026-05-14 23:38:10] elapsed=00:03:55 valid C/3: scoring tasks=3618 n_jobs=16
+[2026-05-14 23:38:27] elapsed=00:04:12 valid C/3: done elapsed=00:00:22
+[2026-05-14 23:38:27] elapsed=00:04:12 valid C/3: scoring elapsed=00:00:17
+[2026-05-14 23:38:27] elapsed=00:04:13 valid C/4: loaded rows=177
+[2026-05-14 23:38:34] elapsed=00:04:19 valid C/4: scoring tasks=3186 n_jobs=16
+[2026-05-14 23:38:52] elapsed=00:04:37 valid C/4: done elapsed=00:00:25
+[2026-05-14 23:38:52] elapsed=00:04:37 valid groups: 12/12 elapsed=00:04:37 eta=00:00:00
+[2026-05-14 23:38:52] elapsed=00:04:37 valid C/4: scoring elapsed=00:00:18
+[2026-05-14 23:40:07] elapsed=00:05:52 selected on validation: {'template_strategy': 'medoid_k5_QC', 'label_pool': 'perfect_only', 'template_aggregation': 'topk_mean', 'score_mode': 'base_no_qt', 'anomaly_aware_on_off': 'off', 'primary_metric': 'spearman', 'validation_metric_value': 0.17762074642255704}
+[2026-05-14 23:40:07] elapsed=00:05:52 test scoring started
+[2026-05-14 23:40:07] elapsed=00:05:52 test A/1: loaded rows=177
+[2026-05-14 23:40:16] elapsed=00:06:01 test A/1: scoring tasks=177 n_jobs=16
+[2026-05-14 23:40:18] elapsed=00:06:03 test A/1: done elapsed=00:00:11
+[2026-05-14 23:40:18] elapsed=00:06:03 test groups: 1/12 elapsed=00:00:11 eta=00:02:01
+[2026-05-14 23:40:18] elapsed=00:06:03 test A/1: scoring elapsed=00:00:02
+[2026-05-14 23:40:18] elapsed=00:06:04 test A/2: loaded rows=170
+[2026-05-14 23:40:30] elapsed=00:06:15 test A/2: scoring tasks=170 n_jobs=16
+[2026-05-14 23:40:32] elapsed=00:06:17 test A/2: done elapsed=00:00:14
+[2026-05-14 23:40:32] elapsed=00:06:17 test A/2: scoring elapsed=00:00:02
+[2026-05-14 23:40:32] elapsed=00:06:17 test A/3: loaded rows=147
+[2026-05-14 23:40:36] elapsed=00:06:21 test A/3: scoring tasks=147 n_jobs=16
+[2026-05-14 23:40:38] elapsed=00:06:23 test A/3: done elapsed=00:00:06
+[2026-05-14 23:40:38] elapsed=00:06:23 test A/3: scoring elapsed=00:00:02
+[2026-05-14 23:40:38] elapsed=00:06:23 test A/4: loaded rows=174
+[2026-05-14 23:40:45] elapsed=00:06:30 test A/4: scoring tasks=174 n_jobs=16
+[2026-05-14 23:40:47] elapsed=00:06:32 test A/4: done elapsed=00:00:09
+[2026-05-14 23:40:47] elapsed=00:06:32 test A/4: scoring elapsed=00:00:02
+[2026-05-14 23:40:47] elapsed=00:06:32 test B/1: loaded rows=120
+[2026-05-14 23:40:54] elapsed=00:06:39 test B/1: scoring tasks=120 n_jobs=16
+[2026-05-14 23:40:56] elapsed=00:06:41 test B/1: done elapsed=00:00:09
+[2026-05-14 23:40:56] elapsed=00:06:41 test B/1: scoring elapsed=00:00:02
+[2026-05-14 23:40:56] elapsed=00:06:41 test B/2: loaded rows=114
+[2026-05-14 23:41:03] elapsed=00:06:48 test B/2: scoring tasks=114 n_jobs=16
+[2026-05-14 23:41:05] elapsed=00:06:50 test B/2: done elapsed=00:00:09
+[2026-05-14 23:41:05] elapsed=00:06:50 test B/2: scoring elapsed=00:00:01
+[2026-05-14 23:41:05] elapsed=00:06:50 test B/3: loaded rows=111
+[2026-05-14 23:41:10] elapsed=00:06:55 test B/3: scoring tasks=111 n_jobs=16
+[2026-05-14 23:41:11] elapsed=00:06:56 test B/3: done elapsed=00:00:06
+[2026-05-14 23:41:11] elapsed=00:06:56 test B/3: scoring elapsed=00:00:01
+[2026-05-14 23:41:11] elapsed=00:06:56 test B/4: loaded rows=117
+[2026-05-14 23:41:16] elapsed=00:07:01 test B/4: scoring tasks=117 n_jobs=16
+[2026-05-14 23:41:18] elapsed=00:07:03 test B/4: done elapsed=00:00:07
+[2026-05-14 23:41:18] elapsed=00:07:03 test B/4: scoring elapsed=00:00:02
+[2026-05-14 23:41:18] elapsed=00:07:03 test C/1: loaded rows=219
+[2026-05-14 23:41:23] elapsed=00:07:08 test C/1: scoring tasks=219 n_jobs=16
+[2026-05-14 23:41:25] elapsed=00:07:10 test C/1: done elapsed=00:00:07
+[2026-05-14 23:41:25] elapsed=00:07:10 test C/1: scoring elapsed=00:00:02
+[2026-05-14 23:41:25] elapsed=00:07:10 test C/2: loaded rows=198
+[2026-05-14 23:41:30] elapsed=00:07:15 test C/2: scoring tasks=198 n_jobs=16
+[2026-05-14 23:41:32] elapsed=00:07:17 test C/2: done elapsed=00:00:07
+[2026-05-14 23:41:32] elapsed=00:07:17 test C/2: scoring elapsed=00:00:02
+[2026-05-14 23:41:32] elapsed=00:07:17 test C/3: loaded rows=189
+[2026-05-14 23:41:37] elapsed=00:07:22 test C/3: scoring tasks=189 n_jobs=16
+[2026-05-14 23:41:39] elapsed=00:07:24 test C/3: done elapsed=00:00:07
+[2026-05-14 23:41:39] elapsed=00:07:24 test C/3: scoring elapsed=00:00:02
+[2026-05-14 23:41:39] elapsed=00:07:24 test C/4: loaded rows=162
+[2026-05-14 23:41:44] elapsed=00:07:29 test C/4: scoring tasks=162 n_jobs=16
+[2026-05-14 23:41:46] elapsed=00:07:31 test C/4: done elapsed=00:00:07
+[2026-05-14 23:41:46] elapsed=00:07:31 test groups: 12/12 elapsed=00:01:39 eta=00:00:00
+[2026-05-14 23:41:46] elapsed=00:07:31 test C/4: scoring elapsed=00:00:02
+[2026-05-14 23:41:46] elapsed=00:07:31 external QC-tiered medoid clinical evaluation finished
+Clinical evaluation written to: results/clinical_eval_qc_tiered_medoids_20260514_233414
+Selected: {'template_strategy': 'medoid_k5_QC', 'label_pool': 'perfect_only', 'template_aggregation': 'topk_mean', 'score_mode': 'base_no_qt', 'anomaly_aware_on_off': 'off', 'primary_metric': 'spearman', 'validation_metric_value': 0.17762074642255704}

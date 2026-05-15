@@ -1,0 +1,30 @@
+{
+  "anomaly_aware_on_off": "off",
+  "binary_threshold": {
+    "balanced_accuracy": 0.5910672853828307,
+    "fn": 137,
+    "fp": 750,
+    "npv": 0.8455467869222097,
+    "ppv": 0.28160919540229884,
+    "sensitivity": 0.6821345707656613,
+    "specificity": 0.5,
+    "threshold": 0.006448581884610529,
+    "tn": 750,
+    "tp": 294
+  },
+  "calibration": {
+    "intercept": 1.247642484579025,
+    "slope": 4.76180430375711
+  },
+  "label_pool": "perfect_only",
+  "ordinal_thresholds": {
+    "threshold_low_mid": 4.90898145141562e-05,
+    "threshold_mid_high": 0.0190078963906647,
+    "weighted_kappa": 0.16838533129095024
+  },
+  "primary_metric": "spearman",
+  "score_mode": "base_no_qt",
+  "template_aggregation": "topk_mean",
+  "template_strategy": "medoid_k5_QC",
+  "validation_metric_value": 0.17762074642255704
+}

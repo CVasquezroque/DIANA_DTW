@@ -39,7 +39,9 @@ results.zip
 artifacts/*
 !artifacts/medoid_full/
 !artifacts/medoid_full/**
-results/
+results/*
+!results/clinical_eval_qc_tiered_medoids_20260514_233414/
+!results/clinical_eval_qc_tiered_medoids_20260514_233414/**
 
 # Local demo media
 action_clip.gif

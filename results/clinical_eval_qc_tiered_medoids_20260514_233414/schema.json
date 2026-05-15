@@ -1,0 +1,45 @@
+{
+  "confidence_key": "score",
+  "has_confidence": true,
+  "joints_mapping": {
+    "LAnkle": 14,
+    "LBigToe": 19,
+    "LEar": 17,
+    "LElbow": 6,
+    "LEye": 15,
+    "LHeel": 21,
+    "LHip": 12,
+    "LKnee": 13,
+    "LShoulder": 5,
+    "LSmallToe": 20,
+    "LWrist": 7,
+    "MidHip": 8,
+    "Neck": 1,
+    "Nose": 0,
+    "RAnkle": 11,
+    "RBigToe": 22,
+    "REar": 18,
+    "RElbow": 3,
+    "REye": 16,
+    "RHeel": 24,
+    "RHip": 9,
+    "RKnee": 10,
+    "RShoulder": 2,
+    "RSmallToe": 23,
+    "RWrist": 4
+  },
+  "keypoints_channels": 2,
+  "keypoints_layout": "T,J,C",
+  "keypoints_shape": [
+    113,
+    25,
+    2
+  ],
+  "keys": [
+    "data",
+    "label",
+    "label_index"
+  ],
+  "note": "Raw JSON (pose as flat 2D, confidence in score).",
+  "source_type": "json_raw"
+}

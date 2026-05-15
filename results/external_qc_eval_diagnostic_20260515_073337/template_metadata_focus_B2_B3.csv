@@ -1,0 +1,5 @@
+age,action,label_pool,group_dir,label_only_candidates,strict_qc_candidates,relaxed_qc_candidates,v3_moderate_qc_candidates,selected_qc_tier,selected_candidates,selected_fraction_of_label_only,candidate_cap_applied,methodological_warning,medoid_ids_top5,medoid_subjects_top5,unique_medoid_subjects_top5
+B,2,good_perfect,B2_good_perfect_QC,480,55,68,170,strict_qc,55,0.11458333333333333,False,,B014_GMS_2_4_1|B010_GMS_2_3_1|B015_GMS_2_3_1|B015_GMS_2_2_1|B012_GMS_2_2_1,B014|B010|B015|B015|B012,4
+B,2,perfect_only,B2_perfect_only_QC,252,24,31,87,v3_moderate_qc,87,0.34523809523809523,False,"moderate fallback, not strict clean",B202_GMS_2_1_1|B044_GMS_2_3_1|B036_GMS_2_1_1|B015_GMS_2_3_1|B050_GMS_2_1_1,B202|B044|B036|B015|B050,5
+B,3,good_perfect,B3_good_perfect_QC,723,40,55,184,relaxed_qc,55,0.07607192254495158,False,,B376_GMS_3_3_1|B242_GMS_3_1_1|B376_GMS_3_1_1|B246_GMS_3_1_1|B247_GMS_3_1_1,B376|B242|B376|B246|B247,4
+B,3,perfect_only,B3_perfect_only_QC,552,33,43,138,v3_moderate_qc,138,0.25,False,"moderate fallback, not strict clean",B032_GMS_3_5_1|B023_GMS_3_2_1|B247_GMS_3_1_1|B238_GMS_3_1_1|B246_GMS_3_1_1,B032|B023|B247|B238|B246,5

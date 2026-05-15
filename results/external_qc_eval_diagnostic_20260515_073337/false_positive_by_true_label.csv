@@ -1,0 +1,3 @@
+ground_truth_label,ground_truth_label_name,n,n_false_positive,mean_score,median_score,false_positive_rate
+1,Good,429,215,0.018798904025012494,0.0063411064660104,0.5011655011655012
+2,Perfect,1064,509,0.02026217967452975,0.0074590164938919,0.4783834586466165

@@ -1,0 +1,61 @@
+[2026-05-15 07:35:42] elapsed=00:00:00 post-hoc test aggregation diagnostic: selected model family only; not used for final model selection
+[2026-05-15 07:35:43] elapsed=00:00:00 test A/1: loaded rows=177
+[2026-05-15 07:35:51] elapsed=00:00:09 test A/1: scoring tasks=531 n_jobs=16
+[2026-05-15 07:35:57] elapsed=00:00:14 test A/1: done elapsed=00:00:14
+[2026-05-15 07:35:57] elapsed=00:00:14 test groups: 1/12 elapsed=00:00:14 eta=00:02:39
+[2026-05-15 07:35:57] elapsed=00:00:14 test A/1: scoring elapsed=00:00:06
+[2026-05-15 07:35:57] elapsed=00:00:15 test A/2: loaded rows=170
+[2026-05-15 07:36:09] elapsed=00:00:26 test A/2: scoring tasks=510 n_jobs=16
+[2026-05-15 07:36:15] elapsed=00:00:32 test A/2: done elapsed=00:00:18
+[2026-05-15 07:36:15] elapsed=00:00:32 test groups: 2/12 elapsed=00:00:32 eta=00:02:41
+[2026-05-15 07:36:15] elapsed=00:00:32 test A/2: scoring elapsed=00:00:06
+[2026-05-15 07:36:15] elapsed=00:00:32 test A/3: loaded rows=147
+[2026-05-15 07:36:19] elapsed=00:00:36 test A/3: scoring tasks=441 n_jobs=16
+[2026-05-15 07:36:23] elapsed=00:00:40 test A/3: done elapsed=00:00:08
+[2026-05-15 07:36:23] elapsed=00:00:40 test groups: 3/12 elapsed=00:00:40 eta=00:02:01
+[2026-05-15 07:36:23] elapsed=00:00:40 test A/3: scoring elapsed=00:00:04
+[2026-05-15 07:36:23] elapsed=00:00:41 test A/4: loaded rows=174
+[2026-05-15 07:36:30] elapsed=00:00:48 test A/4: scoring tasks=522 n_jobs=16
+[2026-05-15 07:36:35] elapsed=00:00:53 test A/4: done elapsed=00:00:12
+[2026-05-15 07:36:35] elapsed=00:00:53 test groups: 4/12 elapsed=00:00:53 eta=00:01:45
+[2026-05-15 07:36:35] elapsed=00:00:53 test A/4: scoring elapsed=00:00:05
+[2026-05-15 07:36:35] elapsed=00:00:53 test B/1: loaded rows=120
+[2026-05-15 07:36:43] elapsed=00:01:00 test B/1: scoring tasks=360 n_jobs=16
+[2026-05-15 07:36:47] elapsed=00:01:04 test B/1: done elapsed=00:00:12
+[2026-05-15 07:36:47] elapsed=00:01:04 test groups: 5/12 elapsed=00:01:04 eta=00:01:30
+[2026-05-15 07:36:47] elapsed=00:01:04 test B/1: scoring elapsed=00:00:04
+[2026-05-15 07:36:47] elapsed=00:01:05 test B/2: loaded rows=114
+[2026-05-15 07:36:54] elapsed=00:01:11 test B/2: scoring tasks=342 n_jobs=16
+[2026-05-15 07:36:58] elapsed=00:01:15 test B/2: done elapsed=00:00:11
+[2026-05-15 07:36:58] elapsed=00:01:15 test groups: 6/12 elapsed=00:01:15 eta=00:01:15
+[2026-05-15 07:36:58] elapsed=00:01:15 test B/2: scoring elapsed=00:00:04
+[2026-05-15 07:36:58] elapsed=00:01:16 test B/3: loaded rows=111
+[2026-05-15 07:37:03] elapsed=00:01:20 test B/3: scoring tasks=333 n_jobs=16
+[2026-05-15 07:37:06] elapsed=00:01:24 test B/3: done elapsed=00:00:09
+[2026-05-15 07:37:06] elapsed=00:01:24 test groups: 7/12 elapsed=00:01:24 eta=00:01:00
+[2026-05-15 07:37:06] elapsed=00:01:24 test B/3: scoring elapsed=00:00:04
+[2026-05-15 07:37:07] elapsed=00:01:24 test B/4: loaded rows=117
+[2026-05-15 07:37:11] elapsed=00:01:29 test B/4: scoring tasks=351 n_jobs=16
+[2026-05-15 07:37:15] elapsed=00:01:33 test B/4: done elapsed=00:00:09
+[2026-05-15 07:37:15] elapsed=00:01:33 test groups: 8/12 elapsed=00:01:33 eta=00:00:47
+[2026-05-15 07:37:15] elapsed=00:01:33 test B/4: scoring elapsed=00:00:04
+[2026-05-15 07:37:16] elapsed=00:01:33 test C/1: loaded rows=219
+[2026-05-15 07:37:21] elapsed=00:01:38 test C/1: scoring tasks=657 n_jobs=16
+[2026-05-15 07:37:26] elapsed=00:01:44 test C/1: done elapsed=00:00:11
+[2026-05-15 07:37:26] elapsed=00:01:44 test groups: 9/12 elapsed=00:01:44 eta=00:00:35
+[2026-05-15 07:37:26] elapsed=00:01:44 test C/1: scoring elapsed=00:00:05
+[2026-05-15 07:37:26] elapsed=00:01:44 test C/2: loaded rows=198
+[2026-05-15 07:37:31] elapsed=00:01:49 test C/2: scoring tasks=594 n_jobs=16
+[2026-05-15 07:37:36] elapsed=00:01:54 test C/2: done elapsed=00:00:10
+[2026-05-15 07:37:36] elapsed=00:01:54 test groups: 10/12 elapsed=00:01:54 eta=00:00:23
+[2026-05-15 07:37:36] elapsed=00:01:54 test C/2: scoring elapsed=00:00:05
+[2026-05-15 07:37:37] elapsed=00:01:54 test C/3: loaded rows=189
+[2026-05-15 07:37:41] elapsed=00:01:59 test C/3: scoring tasks=567 n_jobs=16
+[2026-05-15 07:37:46] elapsed=00:02:04 test C/3: done elapsed=00:00:10
+[2026-05-15 07:37:46] elapsed=00:02:04 test groups: 11/12 elapsed=00:02:04 eta=00:00:11
+[2026-05-15 07:37:46] elapsed=00:02:04 test C/3: scoring elapsed=00:00:05
+[2026-05-15 07:37:46] elapsed=00:02:04 test C/4: loaded rows=162
+[2026-05-15 07:37:51] elapsed=00:02:09 test C/4: scoring tasks=486 n_jobs=16
+[2026-05-15 07:37:56] elapsed=00:02:14 test C/4: done elapsed=00:00:10
+[2026-05-15 07:37:56] elapsed=00:02:14 test groups: 12/12 elapsed=00:02:14 eta=00:00:00
+[2026-05-15 07:37:56] elapsed=00:02:14 test C/4: scoring elapsed=00:00:05

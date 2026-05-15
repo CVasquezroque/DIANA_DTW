@@ -42,6 +42,10 @@ artifacts/*
 results/*
 !results/clinical_eval_qc_tiered_medoids_20260514_233414/
 !results/clinical_eval_qc_tiered_medoids_20260514_233414/**
+!results/external_qc_eval_diagnostic_20260515_073103/
+!results/external_qc_eval_diagnostic_20260515_073103/**
+!results/external_qc_eval_diagnostic_20260515_073337/
+!results/external_qc_eval_diagnostic_20260515_073337/**
 
 # Local demo media
 action_clip.gif
